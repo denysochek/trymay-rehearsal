@@ -1035,11 +1035,13 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('resize', drawWaveform);
 
 // Interactive Spotlight Tutorial
-const TOUR_KEY = 'trymay_tour_v2';
+const TOUR_KEY = 'trymay_tour_v3';
 const COACH_STEPS = [
   { el: () => els.playBtn, text: 'Натисни Play (▶), щоб запустити або зупинити трек' },
   { el: () => els.lyricsContainer, text: 'Клікни на рядок ліриксу для переходу, або на «↻ Петля» поруч' },
-  { el: () => els.loopToggleBtn, text: 'Кнопки A / B / Петля — ручне зациклення. Або поверни телефон горизонтально!' },
+  { el: () => els.loopToggleBtn, text: 'Натисни «↻ Петля», щоб зациклити момент (послухай 2 повтори!)' },
+  { el: () => els.waveformWrapper, text: 'Посунь маркери A або B на хвилі (на телефоні — поверни горизонтально)' },
+  { el: () => els.clearLoopBtn, text: 'Натисни «✕», щоб вимкнути і скинути петлю' },
   { el: () => els.metroBtn, text: 'Увімкни «♩ Метроном» 3/4, щоб чітко чути такт' },
   { el: () => els.metroVolSlider, text: 'Регулюй гучність метроному (100% = +6 дБ)' },
   { el: () => els.tutorialBtn, text: 'Завжди можеш відкрити цей туторіал знову тут' },
@@ -1106,10 +1108,17 @@ window.addEventListener('resize', () => {
 
 // Auto-advance on real user actions
 els.playBtn.addEventListener('click', () => advanceCoachIf(0));
-els.lyricsContainer.addEventListener('click', () => advanceCoachIf(1));
+els.lyricsContainer.addEventListener('click', (e) => {
+  if (e.target.closest('.lyric-loop-btn')) advanceCoachIf(2);
+  else if (e.target.closest('.lyric-line')) advanceCoachIf(1);
+});
 els.loopToggleBtn.addEventListener('click', () => advanceCoachIf(2));
-els.metroBtn.addEventListener('click', () => advanceCoachIf(3));
-els.metroVolSlider.addEventListener('input', () => advanceCoachIf(4));
+els.handleA.addEventListener('pointerdown', () => advanceCoachIf(3));
+els.handleB.addEventListener('pointerdown', () => advanceCoachIf(3));
+window.addEventListener('orientationchange', () => advanceCoachIf(3));
+els.clearLoopBtn.addEventListener('click', () => advanceCoachIf(4));
+els.metroBtn.addEventListener('click', () => advanceCoachIf(5));
+els.metroVolSlider.addEventListener('input', () => advanceCoachIf(6));
 
 try {
   if (!localStorage.getItem(TOUR_KEY)) {
