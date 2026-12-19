@@ -58,12 +58,7 @@ const els = {
   audioInput: document.getElementById('audioInput'),
   currentTime: document.getElementById('currentTime'),
   totalTime: document.getElementById('totalTime'),
-  bpmInput: document.getElementById('bpmInput'),
-  tapTempoBtn: document.getElementById('tapTempoBtn'),
   snapSelect: document.getElementById('snapSelect'),
-  gridMinusBtn: document.getElementById('gridMinusBtn'),
-  gridPlusBtn: document.getElementById('gridPlusBtn'),
-  gridHereBtn: document.getElementById('gridHereBtn'),
   waveformWrapper: document.getElementById('waveformWrapper'),
   waveformCanvas: document.getElementById('waveformCanvas'),
   loopRegion: document.getElementById('loopRegion'),
@@ -749,7 +744,6 @@ els.saveAdminBtn.addEventListener('click', () => {
   const bpm = parseInt(els.adminBpmInput.value, 10);
   if (bpm >= 40 && bpm <= 240) {
     state.bpm = bpm;
-    els.bpmInput.value = bpm;
   }
   const offset = parseFloat(els.adminOffsetInput.value);
   if (!isNaN(offset)) state.gridOffset = offset;
@@ -813,46 +807,9 @@ els.audioInput.addEventListener('change', async (e) => {
 
 els.playBtn.addEventListener('click', togglePlay);
 
-els.bpmInput.addEventListener('change', () => {
-  const val = parseInt(els.bpmInput.value, 10);
-  if (val >= 40 && val <= 240) {
-    state.bpm = val;
-    drawWaveform();
-  }
-});
-
-els.tapTempoBtn.addEventListener('click', () => {
-  const now = performance.now();
-  state.tapTimes = state.tapTimes.filter((t) => now - t < 2500);
-  state.tapTimes.push(now);
-  if (state.tapTimes.length >= 2) {
-    const intervals = [];
-    for (let i = 1; i < state.tapTimes.length; i++) {
-      intervals.push(state.tapTimes[i] - state.tapTimes[i - 1]);
-    }
-    const bpm = Math.round(60000 / (intervals.reduce((a, b) => a + b, 0) / intervals.length));
-    if (bpm >= 40 && bpm <= 240) {
-      state.bpm = bpm;
-      els.bpmInput.value = bpm;
-      drawWaveform();
-    }
-  }
-});
-
 els.snapSelect.addEventListener('change', (e) => {
   state.snapMode = e.target.value;
 });
-
-function updateGridOffset(newOffset) {
-  state.gridOffset = Math.max(0, newOffset);
-  els.adminOffsetInput.value = state.gridOffset.toFixed(2);
-  saveConfig(els.adminLyricsTextarea.value);
-  drawWaveform();
-}
-
-els.gridMinusBtn.addEventListener('click', () => updateGridOffset(state.gridOffset - 0.05));
-els.gridPlusBtn.addEventListener('click', () => updateGridOffset(state.gridOffset + 0.05));
-els.gridHereBtn.addEventListener('click', () => updateGridOffset(computeCurrentPos()));
 
 function setLoopA(sec) {
   if (!state.buffer) return;
@@ -984,6 +941,5 @@ window.addEventListener('resize', drawWaveform);
 
 // Init
 loadSavedConfig();
-els.bpmInput.value = state.bpm;
 renderLyrics();
 tryAutoLoadAudio();
