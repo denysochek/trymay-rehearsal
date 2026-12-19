@@ -76,6 +76,10 @@ const els = {
   metroBtn: document.getElementById('metroBtn'),
   metroVolSlider: document.getElementById('metroVolSlider'),
   speedGroup: document.getElementById('speedGroup'),
+  tutorialBtn: document.getElementById('tutorialBtn'),
+  tutorialModal: document.getElementById('tutorialModal'),
+  closeTutorialBtn: document.getElementById('closeTutorialBtn'),
+  gotItBtn: document.getElementById('gotItBtn'),
   adminModal: document.getElementById('adminModal'),
   closeAdminBtn: document.getElementById('closeAdminBtn'),
   cancelAdminBtn: document.getElementById('cancelAdminBtn'),
@@ -1044,6 +1048,20 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('resize', drawWaveform);
+
+// Tutorial
+function closeTutorial() {
+  els.tutorialModal.hidden = true;
+  try { localStorage.setItem('trymay_tutorial_seen', '1'); } catch (_) {}
+}
+els.tutorialBtn.addEventListener('click', () => (els.tutorialModal.hidden = false));
+els.closeTutorialBtn.addEventListener('click', closeTutorial);
+els.gotItBtn.addEventListener('click', closeTutorial);
+try {
+  if (!localStorage.getItem('trymay_tutorial_seen')) {
+    els.tutorialModal.hidden = false;
+  }
+} catch (_) {}
 
 // Init
 loadSavedConfig();
