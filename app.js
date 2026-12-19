@@ -94,6 +94,7 @@ const els = {
   syncStampBtn: document.getElementById('syncStampBtn'),
   syncResetBtn: document.getElementById('syncResetBtn'),
   syncLineNum: document.getElementById('syncLineNum'),
+  exportConfigBtn: document.getElementById('exportConfigBtn'),
   exportLrcBtn: document.getElementById('exportLrcBtn'),
 };
 
@@ -520,22 +521,42 @@ function updateActiveLyric(pos) {
 }
 
 // --- Persistence & Auto-load trymay.mp3 ---
-function loadSavedConfig() {
+async function loadSavedConfig() {
+  try {
+    const res = await fetch(`./config.json?v=${Date.now()}`);
+    if (res.ok) {
+      const cfg = await res.json();
+      if (cfg.bpm) state.bpm = cfg.bpm;
+      if (typeof cfg.gridOffset === 'number') state.gridOffset = cfg.gridOffset;
+      if (cfg.beatsPerBar) state.beatsPerBar = cfg.beatsPerBar;
+      if (cfg.lyricsRaw) {
+        els.adminLyricsTextarea.value = cfg.lyricsRaw;
+        state.lyrics = parseLyrics(cfg.lyricsRaw);
+        renderLyrics();
+        drawWaveform();
+        return;
+      }
+    }
+  } catch (_) {}
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const cfg = JSON.parse(raw);
       if (cfg.bpm) state.bpm = cfg.bpm;
       if (typeof cfg.gridOffset === 'number') state.gridOffset = cfg.gridOffset;
+      if (cfg.beatsPerBar) state.beatsPerBar = cfg.beatsPerBar;
       if (cfg.lyricsRaw) {
         els.adminLyricsTextarea.value = cfg.lyricsRaw;
         state.lyrics = parseLyrics(cfg.lyricsRaw);
+        renderLyrics();
         return;
       }
     }
   } catch (_) {}
   els.adminLyricsTextarea.value = DEFAULT_LYRICS;
   state.lyrics = parseLyrics(DEFAULT_LYRICS);
+  renderLyrics();
 }
 
 function saveConfig(lyricsRaw) {
@@ -772,6 +793,20 @@ els.syncStampBtn.addEventListener('click', () => {
   els.adminLyricsTextarea.value = lines.join('\n');
   state.syncLineIndex++;
   els.syncLineNum.textContent = String(state.syncLineIndex + 1);
+});
+
+els.exportConfigBtn.addEventListener('click', () => {
+  const cfg = {
+    bpm: parseInt(els.adminBpmInput.value, 10) || state.bpm,
+    gridOffset: parseFloat(els.adminOffsetInput.value) || 0,
+    beatsPerBar: parseInt(els.adminMeterSelect.value, 10) || 3,
+    lyricsRaw: els.adminLyricsTextarea.value,
+  };
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'config.json';
+  a.click();
 });
 
 els.exportLrcBtn.addEventListener('click', () => {
