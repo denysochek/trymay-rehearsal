@@ -1069,15 +1069,20 @@ function positionTour(targetEl) {
   els.tourCard.style.left = `${left}px`;
 
   const spaceBelow = window.innerHeight - rect.bottom;
-  if (spaceBelow > 150) {
-    els.tourCard.style.top = `${rect.bottom + 14}px`;
-    els.tourCard.style.bottom = 'auto';
+  const spaceAbove = rect.top;
+  const cardH = els.tourCard.offsetHeight || 130;
+
+  if (spaceBelow >= cardH + 16) {
+    els.tourCard.style.top = `${rect.bottom + 10}px`;
     els.tourArrow.textContent = '↑';
-  } else {
-    els.tourCard.style.top = 'auto';
-    els.tourCard.style.bottom = `${window.innerHeight - rect.top + 14}px`;
+  } else if (spaceAbove >= cardH + 16) {
+    els.tourCard.style.top = `${Math.max(8, rect.top - cardH - 10)}px`;
     els.tourArrow.textContent = '↓';
+  } else {
+    els.tourCard.style.top = `${Math.max(8, Math.min(window.innerHeight - cardH - 8, 12))}px`;
+    els.tourArrow.textContent = '•';
   }
+  els.tourCard.style.bottom = 'auto';
 }
 
 function showCoachStep(idx) {
@@ -1106,6 +1111,23 @@ function closeTutorial() {
   els.tourCard.hidden = true;
   try { localStorage.setItem(TOUR_KEY, '1'); } catch (_) {}
 }
+
+// Block clicks outside highlighted element & tour card during tutorial
+['click', 'pointerdown'].forEach((evt) => {
+  document.addEventListener(
+    evt,
+    (e) => {
+      if (els.tourCard.hidden) return;
+      const targetEl = COACH_STEPS[coachIdx]?.el();
+      if (els.tourCard.contains(e.target) || (targetEl && targetEl.contains(e.target))) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true
+  );
+});
 
 els.tutorialBtn.addEventListener('click', () => showCoachStep(0));
 els.coachNextBtn.addEventListener('click', () => showCoachStep(coachIdx + 1));
