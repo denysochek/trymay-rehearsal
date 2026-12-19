@@ -90,12 +90,10 @@ const els = {
   offsetPlusBtn: document.getElementById('offsetPlusBtn'),
   adminWaveWrap: document.getElementById('adminWaveWrap'),
   adminWaveCanvas: document.getElementById('adminWaveCanvas'),
+  adminLrcList: document.getElementById('adminLrcList'),
   adminLyricsTextarea: document.getElementById('adminLyricsTextarea'),
-  syncStampBtn: document.getElementById('syncStampBtn'),
-  addBreakBtn: document.getElementById('addBreakBtn'),
+  addLrcRowBtn: document.getElementById('addLrcRowBtn'),
   sortLrcBtn: document.getElementById('sortLrcBtn'),
-  syncResetBtn: document.getElementById('syncResetBtn'),
-  syncLineNum: document.getElementById('syncLineNum'),
   exportConfigBtn: document.getElementById('exportConfigBtn'),
   exportLrcBtn: document.getElementById('exportLrcBtn'),
 };
@@ -723,12 +721,79 @@ window.addEventListener('mouseup', () => {
   adminDragging = false;
 });
 
+function renderAdminLrcList() {
+  const list = els.adminLrcList;
+  if (!list) return;
+  list.innerHTML = '';
+
+  const items = parseLyrics(els.adminLyricsTextarea.value);
+  items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'admin-lrc-row';
+
+    const timeInput = document.createElement('input');
+    timeInput.className = 'admin-lrc-time';
+    timeInput.value = formatLrcTime(item.time);
+
+    const textInput = document.createElement('input');
+    textInput.className = 'admin-lrc-text';
+    textInput.value = item.text;
+
+    const syncFromInputs = () => {
+      const rows = [...list.querySelectorAll('.admin-lrc-row')];
+      els.adminLyricsTextarea.value = rows
+        .map((r) => `[${r.querySelector('.admin-lrc-time').value}]${r.querySelector('.admin-lrc-text').value}`)
+        .join('\n');
+    };
+
+    timeInput.addEventListener('change', syncFromInputs);
+    textInput.addEventListener('input', syncFromInputs);
+
+    const stampBtn = document.createElement('button');
+    stampBtn.className = 'admin-row-btn';
+    stampBtn.textContent = '⏱';
+    stampBtn.title = 'Зафіксувати поточний час треку';
+    stampBtn.addEventListener('click', () => {
+      timeInput.value = formatLrcTime(computeCurrentPos());
+      syncFromInputs();
+    });
+
+    const playRowBtn = document.createElement('button');
+    playRowBtn.className = 'admin-row-btn';
+    playRowBtn.textContent = '▶';
+    playRowBtn.title = 'Перейти до цього часу';
+    playRowBtn.addEventListener('click', () => {
+      const m = timeInput.value.match(/^(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$/);
+      if (m) {
+        const sec = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseInt(m[3].padEnd(3, '0'), 10) / 1000 : 0);
+        seekTo(sec);
+        if (!state.isPlaying) startPlayback(sec);
+      }
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'admin-row-btn';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Видалити рядок';
+    delBtn.addEventListener('click', () => {
+      row.remove();
+      syncFromInputs();
+    });
+
+    row.appendChild(timeInput);
+    row.appendChild(stampBtn);
+    row.appendChild(playRowBtn);
+    row.appendChild(textInput);
+    row.appendChild(delBtn);
+    list.appendChild(row);
+  });
+}
+
 function openAdminPanel() {
   els.adminBpmInput.value = state.bpm;
   els.adminOffsetInput.value = state.gridOffset.toFixed(2);
   els.adminMeterSelect.value = String(state.beatsPerBar);
-  state.syncLineIndex = 0;
-  els.syncLineNum.textContent = '1';
+  renderAdminLrcList();
   els.adminModal.hidden = false;
   requestAnimationFrame(drawAdminWaveform);
 }
@@ -781,26 +846,12 @@ els.saveAdminBtn.addEventListener('click', () => {
   els.adminModal.hidden = true;
 });
 
-els.syncResetBtn.addEventListener('click', () => {
-  state.syncLineIndex = 0;
-  els.syncLineNum.textContent = '1';
-});
-
-els.syncStampBtn.addEventListener('click', () => {
-  const lines = els.adminLyricsTextarea.value.split(/\r?\n/);
-  if (state.syncLineIndex >= lines.length) return;
-  const stamp = `[${formatLrcTime(computeCurrentPos())}]`;
-  const cleanLine = lines[state.syncLineIndex].replace(/^\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]\s*/, '');
-  lines[state.syncLineIndex] = `${stamp}${cleanLine}`;
-  els.adminLyricsTextarea.value = lines.join('\n');
-  state.syncLineIndex++;
-  els.syncLineNum.textContent = String(state.syncLineIndex + 1);
-});
-
-els.addBreakBtn.addEventListener('click', () => {
+els.addLrcRowBtn.addEventListener('click', () => {
   const stamp = `[${formatLrcTime(computeCurrentPos())}]♪ Програш`;
   const cur = els.adminLyricsTextarea.value.trim();
   els.adminLyricsTextarea.value = cur ? `${cur}\n${stamp}` : stamp;
+  renderAdminLrcList();
+  els.adminLrcList.scrollTop = els.adminLrcList.scrollHeight;
 });
 
 els.sortLrcBtn.addEventListener('click', () => {
@@ -812,6 +863,7 @@ els.sortLrcBtn.addEventListener('click', () => {
   };
   lines.sort((a, b) => parseLineTime(a) - parseLineTime(b));
   els.adminLyricsTextarea.value = lines.join('\n');
+  renderAdminLrcList();
 });
 
 els.exportConfigBtn.addEventListener('click', () => {

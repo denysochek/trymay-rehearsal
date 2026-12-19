@@ -803,16 +803,60 @@ kbd {
   }
 }
 
-#adminLyricsTextarea {
-  width: 100%;
-  height: 240px;
+.admin-lrc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.admin-lrc-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 12px;
+  padding: 5px 8px;
+}
+
+.admin-lrc-time {
+  width: 78px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 6px;
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 13px;
-  resize: vertical;
+  font-size: 12px;
+  text-align: center;
   outline: none;
+}
+
+.admin-lrc-text {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  min-width: 0;
+}
+
+.admin-row-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.admin-row-btn:hover {
+  color: var(--text);
+  background: var(--surface-hover);
 }
