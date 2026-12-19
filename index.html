@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тримай — Репетиція (3/4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">Христина Соловій — Тримай</span>
+        <span class="badge-34">3/4</span>
+      </div>
+
+      <div class="topbar-actions" id="audioFallbackWrap" hidden>
+        <label class="btn btn-accent-outline" title="Завантажити trymay.mp3">
+          <input type="file" id="audioInput" accept="audio/*" hidden />
+          <span>Обрати аудіофайл</span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Waveform & Grid Section -->
+      <section class="timeline-section">
+        <div class="timeline-header">
+          <div class="time-display">
+            <span id="currentTime" class="mono">00:00.0</span>
+            <span class="time-sep">/</span>
+            <span id="totalTime" class="mono">00:00.0</span>
+          </div>
+
+          <div class="grid-controls">
+            <div class="control-pill">
+              <span class="pill-label">BPM</span>
+              <input type="number" id="bpmInput" value="116" min="40" max="240" step="1" class="bpm-input mono" />
+              <button class="pill-btn" id="tapTempoBtn" title="Настукайте ритм">TAP</button>
+            </div>
+
+            <div class="control-pill">
+              <span class="pill-label">Сітка 3/4</span>
+              <select id="snapSelect" class="snap-select">
+                <option value="beat">1 біт</option>
+                <option value="bar3" selected>3 біти (такт)</option>
+                <option value="bar6">6 бітів (2 такти)</option>
+                <option value="off">Вимк</option>
+              </select>
+              <button class="pill-btn" id="gridMinusBtn" title="Зсунути сітку вліво (-0.05с)">◀</button>
+              <button class="pill-btn" id="gridPlusBtn" title="Зсунути сітку вправо (+0.05с)">▶</button>
+              <button class="pill-btn" id="gridHereBtn" title="Поставити 1-й біт сітки на поточний час">1-й біт тут</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="waveform-wrapper" id="waveformWrapper">
+          <canvas id="waveformCanvas"></canvas>
+          <div class="loop-region" id="loopRegion" hidden>
+            <div class="loop-handle loop-handle-a" id="handleA" title="Початок петлі (A)"><span>A</span></div>
+            <div class="loop-handle loop-handle-b" id="handleB" title="Кінець петлі (B)"><span>B</span></div>
+          </div>
+          <div class="playhead" id="playhead"></div>
+        </div>
+
+        <div class="timeline-hint">
+          <span>Клік — перехід</span>
+          <span>•</span>
+          <span>Тягніть A / B — межі петлі</span>
+          <span>•</span>
+          <span><kbd>Space</kbd> — старт/пауза</span>
+          <span>•</span>
+          <span><kbd>[</kbd> <kbd>]</kbd> — A / B</span>
+          <span>•</span>
+          <span><kbd>L</kbd> — петля</span>
+          <span>•</span>
+          <span><kbd>M</kbd> — метроном</span>
+        </div>
+      </section>
+
+      <!-- Synchronized Lyrics Section -->
+      <section class="lyrics-section">
+        <div class="lyrics-header">
+          <span class="section-label">Лірикс</span>
+          <span class="lyrics-hint">Клік на рядок — перехід • ↻ Петля — зациклити фразу</span>
+        </div>
+        <div class="lyrics-container" id="lyricsContainer"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Transport Dock -->
+    <footer class="dock">
+      <div class="dock-left">
+        <button class="btn-play" id="playBtn" title="Старт / Пауза (Space)">
+          <svg id="playIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="pauseIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" hidden>
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+
+        <div class="loop-controls">
+          <button class="btn-dock" id="setABtn" title="Початок петлі [">A</button>
+          <button class="btn-dock" id="setBBtn" title="Кінець петлі ]">B</button>
+          <button class="btn-dock btn-loop-toggle" id="loopToggleBtn" title="Увімкнути/вимкнути петлю (L)">
+            ↻ Петля
+          </button>
+          <button class="btn-dock btn-clear" id="clearLoopBtn" title="Скинути петлю">✕</button>
+          <button class="btn-dock btn-metro" id="metroBtn" title="Метроном 3/4 (M)">
+            ♩ Метроном
+          </button>
+          <input type="range" id="metroVolSlider" min="0" max="100" value="50" title="Гучність метроному (100% = +6дБ)" style="width: 72px; accent-color: #f59e0b; cursor: pointer;" />
+        </div>
+      </div>
+
+      <div class="dock-right">
+        <div class="speed-group" id="speedGroup">
+          <button class="speed-btn" data-speed="0.5">0.5x</button>
+          <button class="speed-btn" data-speed="0.75">0.75x</button>
+          <button class="speed-btn" data-speed="0.85">0.85x</button>
+          <button class="speed-btn active" data-speed="1">1.0x</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Secret Admin Panel (unlocks by typing "ambitionambition") -->
+  <div class="modal-backdrop" id="adminModal" hidden>
+    <div class="modal admin-modal">
+      <div class="modal-header">
+        <h3>Адмін-панель — Налаштування та синхронізація</h3>
+        <button class="btn-close" id="closeAdminBtn">✕</button>
+      </div>
+
+      <div class="admin-grid-row">
+        <label class="admin-field">
+          <span>BPM</span>
+          <input type="number" id="adminBpmInput" min="40" max="240" step="1" class="mono" />
+        </label>
+        <label class="admin-field">
+          <span>Зсув сітки (сек)</span>
+          <input type="number" id="adminOffsetInput" step="0.01" class="mono" />
+        </label>
+        <label class="admin-field">
+          <span>Розмір</span>
+          <select id="adminMeterSelect" class="mono" style="background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text); font-size: 14px;">
+            <option value="3" selected>3/4</option>
+            <option value="4">4/4</option>
+            <option value="6">6/8</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="admin-sync-bar">
+        <button class="btn btn-accent" id="adminPlayBtn">▶ / ⏸</button>
+        <button class="btn btn-ghost" id="adminMetroBtn">♩ Метроном</button>
+        <button class="btn btn-ghost" id="setOffsetNowBtn" title="Встановити поточну позицію треку як 1-й біт сітки">
+          📍 Поточний час → 1-й біт
+        </button>
+        <button class="btn btn-ghost" id="offsetMinusBtn">-0.05с</button>
+        <button class="btn btn-ghost" id="offsetPlusBtn">+0.05с</button>
+      </div>
+
+      <div class="admin-wave-wrap" id="adminWaveWrap" title="Тягніть вліво/вправо, щоб вирівняти сітку по ударах">
+        <canvas id="adminWaveCanvas"></canvas>
+      </div>
+
+      <div class="admin-sync-bar">
+        <button class="btn btn-accent" id="syncStampBtn" title="Поставити поточний час на наступний рядок">
+          ⏱ Зафіксувати час для рядка (<span id="syncLineNum">1</span>)
+        </button>
+        <button class="btn btn-ghost" id="syncResetBtn">Скинути курсор синхронізації</button>
+      </div>
+
+      <textarea id="adminLyricsTextarea" placeholder="[00:12.50]Рядок тексту..."></textarea>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="exportLrcBtn">Експорт .lrc</button>
+        <button class="btn btn-ghost" id="cancelAdminBtn">Закрити</button>
+        <button class="btn btn-accent" id="saveAdminBtn">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
