@@ -123,21 +123,15 @@
     </footer>
   </div>
 
-  <!-- Quick Tutorial Modal -->
-  <div class="modal-backdrop" id="tutorialModal" hidden>
-    <div class="modal" style="max-width: 440px;">
-      <div class="modal-header">
-        <h3>Швидкий старт</h3>
-        <button class="btn-close" id="closeTutorialBtn">✕</button>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5; color: var(--text-muted);">
-        <div><strong style="color: var(--text);">📱 Вертикально:</strong> клік по рядку ліриксу переміщує в потрібний момент. Кнопка <strong style="color: var(--text);">↻ Петля</strong> біля рядка одразу зациклює фразу по сітці 3/4.</div>
-        <div><strong style="color: var(--text);">🔄 Горизонтально (поворот):</strong> відкривається повноекранний менеджер петлі з великою хвилею — зручно тягнути маркери <strong style="color: var(--accent);">A</strong> і <strong style="color: var(--accent);">B</strong> пальцем.</div>
-        <div><strong style="color: var(--text);">🎛 Внизу:</strong> швидкість (<span class="mono">0.5x–1.0x</span>), кнопки <strong style="color: var(--text);">A / B / Петля</strong> та <strong style="color: var(--text);">♩ Метроном</strong> із гучністю.</div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-accent" id="gotItBtn" style="width: 100%;">Я ШАРЮ</button>
-      </div>
+  <!-- Interactive Hands-On Tutorial Banner -->
+  <div class="coach-banner" id="coachBanner" hidden>
+    <div class="coach-content">
+      <span class="coach-step mono" id="coachStep">1/4</span>
+      <span class="coach-text" id="coachText">Натисни ▶ або будь-який рядок ліриксу, щоб запустити трек</span>
+    </div>
+    <div class="coach-actions">
+      <button class="btn btn-ghost coach-btn" id="coachNextBtn">Далі</button>
+      <button class="btn btn-accent coach-btn" id="gotItBtn">Я знаю</button>
     </div>
   </div>
 

@@ -77,8 +77,10 @@ const els = {
   metroVolSlider: document.getElementById('metroVolSlider'),
   speedGroup: document.getElementById('speedGroup'),
   tutorialBtn: document.getElementById('tutorialBtn'),
-  tutorialModal: document.getElementById('tutorialModal'),
-  closeTutorialBtn: document.getElementById('closeTutorialBtn'),
+  coachBanner: document.getElementById('coachBanner'),
+  coachStep: document.getElementById('coachStep'),
+  coachText: document.getElementById('coachText'),
+  coachNextBtn: document.getElementById('coachNextBtn'),
   gotItBtn: document.getElementById('gotItBtn'),
   adminModal: document.getElementById('adminModal'),
   closeAdminBtn: document.getElementById('closeAdminBtn'),
@@ -1049,17 +1051,58 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('resize', drawWaveform);
 
-// Tutorial
+// Interactive Hands-On Tutorial
+const COACH_STEPS = [
+  'Натисни ▶ або будь-який рядок ліриксу, щоб запустити трек',
+  'Натисни «↻ Петля» біля рядка (або кнопку Петля внизу), щоб зациклити фразу',
+  'Поверни телефон горизонтально — відкриється великий менеджер петлі (або потягни A / B)',
+  'Спробуй «♩ Метроном» або зміни швидкість (0.5x–1.0x) внизу',
+];
+let coachIdx = 0;
+
+function showCoachStep(idx) {
+  if (idx >= COACH_STEPS.length) {
+    closeTutorial();
+    return;
+  }
+  coachIdx = idx;
+  els.coachStep.textContent = `${idx + 1}/${COACH_STEPS.length}`;
+  els.coachText.textContent = COACH_STEPS[idx];
+  els.coachNextBtn.textContent = idx === COACH_STEPS.length - 1 ? 'Готово' : 'Далі';
+  els.coachBanner.hidden = false;
+}
+
+function advanceCoachIf(expectedStep) {
+  if (!els.coachBanner.hidden && coachIdx === expectedStep) {
+    showCoachStep(expectedStep + 1);
+  }
+}
+
 function closeTutorial() {
-  els.tutorialModal.hidden = true;
+  els.coachBanner.hidden = true;
   try { localStorage.setItem('trymay_tutorial_seen', '1'); } catch (_) {}
 }
-els.tutorialBtn.addEventListener('click', () => (els.tutorialModal.hidden = false));
-els.closeTutorialBtn.addEventListener('click', closeTutorial);
+
+els.tutorialBtn.addEventListener('click', () => showCoachStep(0));
+els.coachNextBtn.addEventListener('click', () => showCoachStep(coachIdx + 1));
 els.gotItBtn.addEventListener('click', closeTutorial);
+
+// Auto-advance on real user actions
+els.playBtn.addEventListener('click', () => advanceCoachIf(0));
+els.lyricsContainer.addEventListener('click', (e) => {
+  if (e.target.closest('.lyric-loop-btn')) advanceCoachIf(1);
+  else if (e.target.closest('.lyric-line')) advanceCoachIf(0);
+});
+els.loopToggleBtn.addEventListener('click', () => advanceCoachIf(1));
+window.addEventListener('orientationchange', () => advanceCoachIf(2));
+els.handleA.addEventListener('pointerdown', () => advanceCoachIf(2));
+els.handleB.addEventListener('pointerdown', () => advanceCoachIf(2));
+els.metroBtn.addEventListener('click', () => advanceCoachIf(3));
+els.speedGroup.addEventListener('click', () => advanceCoachIf(3));
+
 try {
   if (!localStorage.getItem('trymay_tutorial_seen')) {
-    els.tutorialModal.hidden = false;
+    showCoachStep(0);
   }
 } catch (_) {}
 
