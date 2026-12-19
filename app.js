@@ -54,8 +54,6 @@ const state = {
 };
 
 const els = {
-  audioFallbackWrap: document.getElementById('audioFallbackWrap'),
-  audioInput: document.getElementById('audioInput'),
   currentTime: document.getElementById('currentTime'),
   totalTime: document.getElementById('totalTime'),
   snapSelect: document.getElementById('snapSelect'),
@@ -77,7 +75,9 @@ const els = {
   metroVolSlider: document.getElementById('metroVolSlider'),
   speedGroup: document.getElementById('speedGroup'),
   tutorialBtn: document.getElementById('tutorialBtn'),
-  coachBanner: document.getElementById('coachBanner'),
+  tourSpotlight: document.getElementById('tourSpotlight'),
+  tourCard: document.getElementById('tourCard'),
+  tourArrow: document.getElementById('tourArrow'),
   coachStep: document.getElementById('coachStep'),
   coachText: document.getElementById('coachText'),
   coachNextBtn: document.getElementById('coachNextBtn'),
@@ -622,11 +622,9 @@ async function tryAutoLoadAudio() {
       state.audioCtx.decodeAudioData(arrayBuf.slice(0), resolve, reject);
     });
     els.totalTime.textContent = formatTime(state.buffer.duration);
-    els.audioFallbackWrap.hidden = true;
     drawWaveform();
     updateUI();
   } catch (_) {
-    els.audioFallbackWrap.hidden = false;
     drawWaveform();
   }
 }
@@ -895,28 +893,6 @@ els.exportLrcBtn.addEventListener('click', () => {
 });
 
 // --- Controls ---
-els.audioInput.addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  pausePlayback();
-  ensureAudioCtx();
-  const arrayBuf = await file.arrayBuffer();
-  await saveAudioToDB(arrayBuf.slice(0));
-  state.buffer = await new Promise((resolve, reject) => {
-    state.audioCtx.decodeAudioData(arrayBuf, resolve, reject);
-  });
-  els.audioFallbackWrap.hidden = true;
-  els.totalTime.textContent = formatTime(state.buffer.duration);
-  state.currentPos = 0;
-  state.loopA = null;
-  state.loopB = null;
-  state.loopEnabled = false;
-  els.loopToggleBtn.classList.remove('active');
-  drawWaveform();
-  updateLoopOverlay();
-  updateUI();
-});
-
 els.playBtn.addEventListener('click', togglePlay);
 
 els.snapSelect.addEventListener('change', (e) => {
@@ -1051,14 +1027,41 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('resize', drawWaveform);
 
-// Interactive Hands-On Tutorial
+// Interactive Spotlight Tutorial
+const TOUR_KEY = 'trymay_tour_v2';
 const COACH_STEPS = [
-  'Натисни ▶ або будь-який рядок ліриксу, щоб запустити трек',
-  'Натисни «↻ Петля» біля рядка (або кнопку Петля внизу), щоб зациклити фразу',
-  'Поверни телефон горизонтально — відкриється великий менеджер петлі (або потягни A / B)',
-  'Спробуй «♩ Метроном» або зміни швидкість (0.5x–1.0x) внизу',
+  { el: () => els.playBtn, text: 'Натисни Play (▶), щоб запустити або зупинити трек' },
+  { el: () => els.lyricsContainer, text: 'Клікни на рядок ліриксу для переходу, або на «↻ Петля» поруч' },
+  { el: () => els.loopToggleBtn, text: 'Кнопки A / B / Петля — ручне зациклення. Або поверни телефон горизонтально!' },
+  { el: () => els.metroBtn, text: 'Увімкни «♩ Метроном» 3/4, щоб чітко чути такт' },
+  { el: () => els.metroVolSlider, text: 'Регулюй гучність метроному (100% = +6 дБ)' },
+  { el: () => els.tutorialBtn, text: 'Завжди можеш відкрити цей туторіал знову тут' },
 ];
 let coachIdx = 0;
+
+function positionTour(targetEl) {
+  const rect = targetEl.getBoundingClientRect();
+  const pad = 6;
+  els.tourSpotlight.style.left = `${rect.left - pad}px`;
+  els.tourSpotlight.style.top = `${rect.top - pad}px`;
+  els.tourSpotlight.style.width = `${rect.width + pad * 2}px`;
+  els.tourSpotlight.style.height = `${rect.height + pad * 2}px`;
+
+  const cardW = Math.min(420, window.innerWidth - 24);
+  const left = Math.max(12, Math.min(window.innerWidth - cardW - 12, rect.left + rect.width / 2 - cardW / 2));
+  els.tourCard.style.left = `${left}px`;
+
+  const spaceBelow = window.innerHeight - rect.bottom;
+  if (spaceBelow > 150) {
+    els.tourCard.style.top = `${rect.bottom + 14}px`;
+    els.tourCard.style.bottom = 'auto';
+    els.tourArrow.textContent = '↑';
+  } else {
+    els.tourCard.style.top = 'auto';
+    els.tourCard.style.bottom = `${window.innerHeight - rect.top + 14}px`;
+    els.tourArrow.textContent = '↓';
+  }
+}
 
 function showCoachStep(idx) {
   if (idx >= COACH_STEPS.length) {
@@ -1066,43 +1069,44 @@ function showCoachStep(idx) {
     return;
   }
   coachIdx = idx;
+  const step = COACH_STEPS[idx];
   els.coachStep.textContent = `${idx + 1}/${COACH_STEPS.length}`;
-  els.coachText.textContent = COACH_STEPS[idx];
+  els.coachText.textContent = step.text;
   els.coachNextBtn.textContent = idx === COACH_STEPS.length - 1 ? 'Готово' : 'Далі';
-  els.coachBanner.hidden = false;
+  els.tourSpotlight.hidden = false;
+  els.tourCard.hidden = false;
+  positionTour(step.el());
 }
 
 function advanceCoachIf(expectedStep) {
-  if (!els.coachBanner.hidden && coachIdx === expectedStep) {
+  if (!els.tourCard.hidden && coachIdx === expectedStep) {
     showCoachStep(expectedStep + 1);
   }
 }
 
 function closeTutorial() {
-  els.coachBanner.hidden = true;
-  try { localStorage.setItem('trymay_tutorial_seen', '1'); } catch (_) {}
+  els.tourSpotlight.hidden = true;
+  els.tourCard.hidden = true;
+  try { localStorage.setItem(TOUR_KEY, '1'); } catch (_) {}
 }
 
 els.tutorialBtn.addEventListener('click', () => showCoachStep(0));
 els.coachNextBtn.addEventListener('click', () => showCoachStep(coachIdx + 1));
 els.gotItBtn.addEventListener('click', closeTutorial);
+window.addEventListener('resize', () => {
+  if (!els.tourCard.hidden) positionTour(COACH_STEPS[coachIdx].el());
+});
 
 // Auto-advance on real user actions
 els.playBtn.addEventListener('click', () => advanceCoachIf(0));
-els.lyricsContainer.addEventListener('click', (e) => {
-  if (e.target.closest('.lyric-loop-btn')) advanceCoachIf(1);
-  else if (e.target.closest('.lyric-line')) advanceCoachIf(0);
-});
-els.loopToggleBtn.addEventListener('click', () => advanceCoachIf(1));
-window.addEventListener('orientationchange', () => advanceCoachIf(2));
-els.handleA.addEventListener('pointerdown', () => advanceCoachIf(2));
-els.handleB.addEventListener('pointerdown', () => advanceCoachIf(2));
+els.lyricsContainer.addEventListener('click', () => advanceCoachIf(1));
+els.loopToggleBtn.addEventListener('click', () => advanceCoachIf(2));
 els.metroBtn.addEventListener('click', () => advanceCoachIf(3));
-els.speedGroup.addEventListener('click', () => advanceCoachIf(3));
+els.metroVolSlider.addEventListener('input', () => advanceCoachIf(4));
 
 try {
-  if (!localStorage.getItem('trymay_tutorial_seen')) {
-    showCoachStep(0);
+  if (!localStorage.getItem(TOUR_KEY)) {
+    setTimeout(() => showCoachStep(0), 300);
   }
 } catch (_) {}
 

@@ -21,10 +21,6 @@
 
       <div class="topbar-actions">
         <button class="btn btn-ghost" id="tutorialBtn">Туторіал</button>
-        <label class="btn btn-accent-outline" id="audioFallbackWrap" hidden title="Завантажити аудіо">
-          <input type="file" id="audioInput" accept="audio/*" hidden />
-          <span>Обрати аудіофайл</span>
-        </label>
       </div>
     </header>
 
@@ -123,11 +119,13 @@
     </footer>
   </div>
 
-  <!-- Interactive Hands-On Tutorial Banner -->
-  <div class="coach-banner" id="coachBanner" hidden>
+  <!-- Spotlight Interactive Tutorial -->
+  <div class="tour-spotlight" id="tourSpotlight" hidden></div>
+  <div class="tour-card" id="tourCard" hidden>
+    <div class="tour-arrow" id="tourArrow">↓</div>
     <div class="coach-content">
-      <span class="coach-step mono" id="coachStep">1/4</span>
-      <span class="coach-text" id="coachText">Натисни ▶ або будь-який рядок ліриксу, щоб запустити трек</span>
+      <span class="coach-step mono" id="coachStep">1/6</span>
+      <span class="coach-text" id="coachText"></span>
     </div>
     <div class="coach-actions">
       <button class="btn btn-ghost coach-btn" id="coachNextBtn">Далі</button>

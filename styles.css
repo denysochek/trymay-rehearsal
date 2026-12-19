@@ -855,28 +855,43 @@ kbd {
   }
 }
 
-/* Interactive Coachmark Banner */
-.coach-banner {
+/* Spotlight Interactive Tutorial */
+.tour-spotlight {
   position: fixed;
-  top: 68px;
-  left: 50%;
-  transform: translateX(-50%);
+  border-radius: 10px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.78);
+  pointer-events: none;
+  z-index: 95;
+  transition: all 0.25s ease;
+}
+
+.tour-spotlight[hidden],
+.tour-card[hidden] {
+  display: none;
+}
+
+.tour-card {
+  position: fixed;
   width: calc(100% - 24px);
-  max-width: 560px;
+  max-width: 420px;
   background: #18181f;
   border: 1px solid var(--accent);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  z-index: 90;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 96;
+  transition: top 0.25s ease, left 0.25s ease;
 }
 
-.coach-banner[hidden] {
-  display: none;
+.tour-arrow {
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .coach-content {
