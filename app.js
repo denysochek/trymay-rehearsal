@@ -92,6 +92,8 @@ const els = {
   adminWaveCanvas: document.getElementById('adminWaveCanvas'),
   adminLyricsTextarea: document.getElementById('adminLyricsTextarea'),
   syncStampBtn: document.getElementById('syncStampBtn'),
+  addBreakBtn: document.getElementById('addBreakBtn'),
+  sortLrcBtn: document.getElementById('sortLrcBtn'),
   syncResetBtn: document.getElementById('syncResetBtn'),
   syncLineNum: document.getElementById('syncLineNum'),
   exportConfigBtn: document.getElementById('exportConfigBtn'),
@@ -793,6 +795,23 @@ els.syncStampBtn.addEventListener('click', () => {
   els.adminLyricsTextarea.value = lines.join('\n');
   state.syncLineIndex++;
   els.syncLineNum.textContent = String(state.syncLineIndex + 1);
+});
+
+els.addBreakBtn.addEventListener('click', () => {
+  const stamp = `[${formatLrcTime(computeCurrentPos())}]♪ Програш`;
+  const cur = els.adminLyricsTextarea.value.trim();
+  els.adminLyricsTextarea.value = cur ? `${cur}\n${stamp}` : stamp;
+});
+
+els.sortLrcBtn.addEventListener('click', () => {
+  const lines = els.adminLyricsTextarea.value.split(/\r?\n/).filter((l) => l.trim());
+  const parseLineTime = (line) => {
+    const m = line.match(/^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/);
+    if (!m) return Infinity;
+    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseInt(m[3].padEnd(3, '0'), 10) / 1000 : 0);
+  };
+  lines.sort((a, b) => parseLineTime(a) - parseLineTime(b));
+  els.adminLyricsTextarea.value = lines.join('\n');
 });
 
 els.exportConfigBtn.addEventListener('click', () => {
