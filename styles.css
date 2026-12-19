@@ -803,6 +803,57 @@ kbd {
   }
 }
 
+/* Landscape Phone: Fullscreen Loop Manager */
+@media (max-width: 920px) and (orientation: landscape) {
+  .topbar {
+    display: none;
+  }
+
+  .lyrics-section {
+    display: none;
+  }
+
+  .timeline-hint {
+    display: none;
+  }
+
+  .workspace {
+    padding: 10px 0 6px;
+    gap: 8px;
+  }
+
+  .timeline-section {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .waveform-wrapper {
+    flex: 1;
+    height: auto;
+    min-height: 120px;
+  }
+
+  .loop-handle {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .dock {
+    height: 58px;
+    flex-wrap: nowrap;
+    padding: 0;
+  }
+
+  .dock-left {
+    width: auto;
+  }
+
+  .dock-right {
+    width: auto;
+  }
+}
+
 .admin-lrc-list {
   display: flex;
   flex-direction: column;
