@@ -290,6 +290,12 @@ html, body {
   border-bottom-right-radius: 4px;
 }
 
+.loop-handle::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
 .loop-handle-a {
   left: -1px;
 }

@@ -1035,18 +1035,26 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('resize', drawWaveform);
 
 // Interactive Spotlight Tutorial
-const TOUR_KEY = 'trymay_tour_v3';
+const TOUR_KEY = 'trymay_tour_v4';
 const COACH_STEPS = [
   { el: () => els.playBtn, text: 'Натисни Play (▶), щоб запустити або зупинити трек' },
   { el: () => els.lyricsContainer, text: 'Клікни на рядок ліриксу для переходу, або на «↻ Петля» поруч' },
-  { el: () => els.loopToggleBtn, text: 'Натисни «↻ Петля», щоб зациклити момент (послухай 2 повтори!)' },
-  { el: () => els.waveformWrapper, text: 'Посунь маркери A або B на хвилі (на телефоні — поверни горизонтально)' },
-  { el: () => els.clearLoopBtn, text: 'Натисни «✕», щоб вимкнути і скинути петлю' },
+  { el: () => els.loopToggleBtn, text: 'Натисни «↻ Петля», щоб зациклити момент' },
+  {
+    el: () => els.waveformWrapper,
+    text: () =>
+      window.innerWidth < 768 && window.innerHeight > window.innerWidth
+        ? '🔄 Поверни телефон горизонтально! Посунь A або B — і послухай 10 сек (або тисни Далі)'
+        : 'Посунь маркери A або B на хвилі — і послухай результат (10 сек або тисни Далі)',
+  },
+  { el: () => els.loopToggleBtn, text: 'Натисни «↻ Петля» ще раз, щоб тимчасово вимкнути петлю (межі A/B залишаться)' },
+  { el: () => els.clearLoopBtn, text: 'А кнопка «✕» повністю стирає межі петлі' },
   { el: () => els.metroBtn, text: 'Увімкни «♩ Метроном» 3/4, щоб чітко чути такт' },
   { el: () => els.metroVolSlider, text: 'Регулюй гучність метроному (100% = +6 дБ)' },
   { el: () => els.tutorialBtn, text: 'Завжди можеш відкрити цей туторіал знову тут' },
 ];
 let coachIdx = 0;
+let coachDragTimer = null;
 
 function positionTour(targetEl) {
   const rect = targetEl.getBoundingClientRect();
@@ -1080,7 +1088,7 @@ function showCoachStep(idx) {
   coachIdx = idx;
   const step = COACH_STEPS[idx];
   els.coachStep.textContent = `${idx + 1}/${COACH_STEPS.length}`;
-  els.coachText.textContent = step.text;
+  els.coachText.textContent = typeof step.text === 'function' ? step.text() : step.text;
   els.coachNextBtn.textContent = idx === COACH_STEPS.length - 1 ? 'Готово' : 'Далі';
   els.tourSpotlight.hidden = false;
   els.tourCard.hidden = false;
@@ -1112,13 +1120,24 @@ els.lyricsContainer.addEventListener('click', (e) => {
   if (e.target.closest('.lyric-loop-btn')) advanceCoachIf(2);
   else if (e.target.closest('.lyric-line')) advanceCoachIf(1);
 });
-els.loopToggleBtn.addEventListener('click', () => advanceCoachIf(2));
-els.handleA.addEventListener('pointerdown', () => advanceCoachIf(3));
-els.handleB.addEventListener('pointerdown', () => advanceCoachIf(3));
-window.addEventListener('orientationchange', () => advanceCoachIf(3));
-els.clearLoopBtn.addEventListener('click', () => advanceCoachIf(4));
-els.metroBtn.addEventListener('click', () => advanceCoachIf(5));
-els.metroVolSlider.addEventListener('input', () => advanceCoachIf(6));
+els.loopToggleBtn.addEventListener('click', () => {
+  if (coachIdx === 2) advanceCoachIf(2);
+  else if (coachIdx === 4) advanceCoachIf(4);
+});
+window.addEventListener('pointerup', () => {
+  if (!els.tourCard.hidden && coachIdx === 3 && !coachDragTimer) {
+    coachDragTimer = setTimeout(() => {
+      coachDragTimer = null;
+      advanceCoachIf(3);
+    }, 10000);
+  }
+});
+window.addEventListener('orientationchange', () => {
+  if (!els.tourCard.hidden) setTimeout(() => showCoachStep(coachIdx), 250);
+});
+els.clearLoopBtn.addEventListener('click', () => advanceCoachIf(5));
+els.metroBtn.addEventListener('click', () => advanceCoachIf(6));
+els.metroVolSlider.addEventListener('input', () => advanceCoachIf(7));
 
 try {
   if (!localStorage.getItem(TOUR_KEY)) {
