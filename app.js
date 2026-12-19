@@ -106,7 +106,8 @@ const els = {
 
 function ensureAudioCtx() {
   if (!state.audioCtx) {
-    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    state.audioCtx = new AC({ latencyHint: 'interactive' });
   }
   if (state.audioCtx.state === 'suspended') {
     state.audioCtx.resume();
@@ -165,7 +166,7 @@ function playMetronomeClick(isDownbeat, when) {
 function checkMetronome(pos) {
   if (!state.metronomeEnabled || !state.isPlaying) return;
   const beatDur = 60 / state.bpm;
-  const lookahead = 0.03; // 30ms lookahead for sample-accurate scheduling
+  const lookahead = 0.08; // 80ms lookahead for rock-solid mobile timing
   const beatIdx = Math.floor((pos + lookahead - state.gridOffset) / beatDur);
   if (beatIdx !== state.lastBeatIndex && beatIdx >= 0) {
     state.lastBeatIndex = beatIdx;
@@ -175,6 +176,12 @@ function checkMetronome(pos) {
     playMetronomeClick(beatIdx % state.beatsPerBar === 0, when);
   }
 }
+
+setInterval(() => {
+  if (state.isPlaying && state.metronomeEnabled) {
+    checkMetronome(computeCurrentPos());
+  }
+}, 20);
 
 // --- Playback Engine ---
 function stopSource() {
